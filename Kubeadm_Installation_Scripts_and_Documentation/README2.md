@@ -1,6 +1,9 @@
+##install-kubeadm.sh
+
+This script prepares an Ubuntu EC2 instance for Kubernetes by installing containerd, kubelet, kubeadm, and kubectl.
+- **vim kdm.sh**
 
 ```bash
-
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
@@ -96,3 +99,73 @@ echo "Note: swap is disabled for this session. To keep it disabled after reboot,
 echo "disable or comment out the swap entry in /etc/fstab."
 
 ```
+- **chmod 777 kdm.sh**
+- **./kdm.sh**
+
+## Execute ONLY on the "Master" Node
+
+1. **Initialize the Cluster**:
+    ```bash
+    sudo kubeadm init
+    ```
+
+2. **Set Up Local kubeconfig**:
+    ```bash
+    mkdir -p "$HOME"/.kube
+    sudo cp -i /etc/kubernetes/admin.conf "$HOME"/.kube/config
+    sudo chown "$(id -u)":"$(id -g)" "$HOME"/.kube/config
+    ```
+
+3. **Install a Network Plugin (Calico)**:
+    ```bash
+    kubectl apply -f https://raw.githubusercontent.com/projectcalico/calico/v3.26.0/manifests/calico.yaml
+    ```
+
+4. **Generate Join Command**:
+    ```bash
+    kubeadm token create --print-join-command
+    ```
+
+> Copy this generated token for next command.
+
+---
+
+## Execute on ALL of your Worker Nodes
+
+1. Perform pre-flight checks:
+    ```bash
+    sudo kubeadm reset pre-flight checks
+    ```
+
+2. Paste the join command you got from the master node and append `--v=5` at the end:
+    ```bash
+    sudo kubeadm join <private-ip-of-control-plane>:6443 --token <token> --discovery-token-ca-cert-hash sha256:<hash> --cri-socket 
+    "unix:///run/containerd/containerd.sock" --v=5
+    ```
+
+    > **Note**: When pasting the join command from the master node:
+    > 1. Add `sudo` at the beginning of the command
+    > 2. Add `--v=5` at the end
+    >
+    > Example format:
+    > ```bash
+    > sudo <paste-join-command-here> --v=5
+    > ```
+
+---
+
+## Verify Cluster Connection
+
+**On Master Node:**
+
+```bash
+kubectl get nodes
+
+```
+
+   <img src="https://raw.githubusercontent.com/faizan35/kubernetes_cluster_with_kubeadm/main/Img/nodes-connected.png" width="70%">
+
+---
+
+## Verify Container Status on Worker Node
+<img src="https://github.com/user-attachments/assets/c3d3732f-5c99-4a27-a574-86bc7ae5a933" width="70%">
