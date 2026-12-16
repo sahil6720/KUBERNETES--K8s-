@@ -196,7 +196,7 @@ kubectl get nodes
 ##install-kubeadm.sh
 
 This script prepares an Ubuntu EC2 instance for Kubernetes by installing containerd, kubelet, kubeadm, and kubectl.
-**vim kdm.sh**
+- **vim kdm.sh**
 
 ```bash
 #!/usr/bin/env bash
@@ -294,7 +294,7 @@ echo "Note: swap is disabled for this session. To keep it disabled after reboot,
 echo "disable or comment out the swap entry in /etc/fstab."
 
 ```
-**chmod 777 kdm.sh**
-**./kdm.sh**
+- **chmod 777 kdm.sh**
+- **./kdm.sh**
 
 
